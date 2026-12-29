@@ -1,21 +1,30 @@
 # SkillHub Training Academy
 
-**A Java web application for managing courses, enrolments and attendance.**
+A Java web application for course enrolment and attendance. **Students** manage their enrolments, **trainers** record attendance for assigned classes and **administrators** manage the academy and print reports.
 
-SkillHub gives students, trainers and administrators different views of the same course. A student enrols in a course, the assigned trainer marks attendance and the student can check their own record.
+## Correcting attendance
 
-## Who can do what?
+<img src="./attendance.svg" width="100%" alt="A trainer corrects Late to Present. The same attendance record is updated.">
 
-| Role | Features |
+Suppose a trainer marks a student late and then realises the student was on time. Adding a second entry would make the register ambiguous.
+
+I use the **student, course and date** to identify the record. The attendance service checks the trainer’s assignment and the session date before saving the correction. A JUnit test checks both outcomes — the status becomes *Present* and the number of records stays the same.
+
+## Enrolment rules
+
+| Situation | Service behaviour |
 | --- | --- |
-| Student | Browse active courses, enrol or cancel, and review personal attendance. |
-| Trainer | View assigned classes and mark attendance for enrolled students. |
-| Administrator | Manage students, trainers and courses, assign trainers and print a system report. |
+| A student enrols in the same class twice | Reject the duplicate. |
+| A course has reached its capacity | Prevent another enrolment. |
+| A student rejoins after cancelling and a place is available | Reactivate the existing record. |
 
-## How it works
+## Design choices
 
-Jakarta Servlets handle requests and JSP pages render the interface. Filters enforce role permissions. The application keeps sample data in Java collections, so restarting the server resets the demo.
+**Java and Jakarta EE** handle requests through servlets and filters. JSP, JSTL and Bootstrap render the role-specific screens. The service layer holds the rules so JUnit 5 can exercise them independently of the browser.
 
-**Stack** · Java 11 · Jakarta EE 10 · JSP · JSTL · Bootstrap 5 · Chart.js · Apache Tomcat 10.1 · Maven · JUnit 5
+**In-memory storage** makes the demo easy to reset. Restarting Tomcat restores the sample data, so this version is intended for demonstrations. A live academy would need persistent storage.
 
-This public overview describes the application. The source repository is private.
+The source code is private. This case study describes the design and test scenarios.
+
+[More work by Dileni](https://github.com/DileniUDW) · [Explore StyleX](https://github.com/DileniUDW/StyleX-Project)
+
